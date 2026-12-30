@@ -1,0 +1,563 @@
+{
+  "elapsed_s": 1677.1,
+  "exp1_matched_length_probe": {
+    "Uniform-Timer": {
+      "all_factor_acc": 0.6364,
+      "all_exact5_acc": 0.1296,
+      "all_auroc": 0.5347,
+      "fixed_t5_factor_acc": 0.6333,
+      "fixed_t5_exact5_acc": 0.0,
+      "fixed_t5_auroc": 0.5
+    },
+    "BART-Std Hidden": {
+      "all_factor_acc": 1.0,
+      "all_exact5_acc": 1.0,
+      "all_auroc": 1.0,
+      "fixed_t5_factor_acc": 1.0,
+      "fixed_t5_exact5_acc": 1.0,
+      "fixed_t5_auroc": 1.0
+    },
+    "BART+Coverage": {
+      "all_factor_acc": 1.0,
+      "all_exact5_acc": 1.0,
+      "all_auroc": 1.0,
+      "fixed_t5_factor_acc": 1.0,
+      "fixed_t5_exact5_acc": 1.0,
+      "fixed_t5_auroc": 1.0
+    },
+    "BART+Timer R_t": {
+      "all_factor_acc": 0.9491,
+      "all_exact5_acc": 0.7454,
+      "all_auroc": 0.9908,
+      "fixed_t5_factor_acc": 1.0,
+      "fixed_t5_exact5_acc": 1.0,
+      "fixed_t5_auroc": 1.0
+    },
+    "Continuous DTM-RSPD R_t": {
+      "all_factor_acc": 0.9951,
+      "all_exact5_acc": 0.9753,
+      "all_auroc": 0.9997,
+      "fixed_t5_factor_acc": 1.0,
+      "fixed_t5_exact5_acc": 1.0,
+      "fixed_t5_auroc": 1.0
+    }
+  },
+  "exp2_causal_intervention": {
+    "original": {
+      "src_place_rate": 1.0,
+      "tgt_place_rate": 0.0,
+      "other_facts_retention": 0.9479,
+      "sample_outputs": [
+        "Daniel bought three notebooks in Vienna yesterday.",
+        "Daniel bought three notebooks in Vienna yesterday.",
+        "Daniel bought three notebooks yesterday in Vienna."
+      ]
+    },
+    "delete_place": {
+      "src_place_rate": 0.0417,
+      "tgt_place_rate": 0.0,
+      "other_facts_retention": 0.9792,
+      "sample_outputs": [
+        "Daniel bought three notebooks yesterday.",
+        "Daniel bought three notebooks yesterday.",
+        "Daniel bought three notebooks yesterday."
+      ]
+    },
+    "restore_place": {
+      "src_place_rate": 1.0,
+      "tgt_place_rate": 0.0,
+      "other_facts_retention": 0.9479,
+      "sample_outputs": [
+        "Daniel bought three notebooks in Vienna yesterday.",
+        "Daniel bought three notebooks in Vienna yesterday.",
+        "Daniel bought three notebooks yesterday in Vienna."
+      ]
+    },
+    "swap_place": {
+      "src_place_rate": 0.0,
+      "tgt_place_rate": 1.0,
+      "other_facts_retention": 0.9688,
+      "sample_outputs": [
+        "Daniel bought three notebooks in Kyoto yesterday.",
+        "Daniel bought three notebooks in Kyoto yesterday.",
+        "Daniel bought three notebooks yesterday in Kyoto."
+      ]
+    },
+    "random_ctrl": {
+      "src_place_rate": 1.0,
+      "tgt_place_rate": 0.0,
+      "other_facts_retention": 0.8125,
+      "sample_outputs": [
+        "Yesterday Daniel bought three notebooks in Vienna.",
+        "Yesterday Daniel bought three notebooks in Vienna.",
+        "Daniel bought three notebooks yesterday in Vienna."
+      ]
+    }
+  },
+  "exp3_pareto_and_viewpoints": {
+    "pareto_buckets": {
+      "bart_std_T0.55": {
+        "Medium (12-22w)": {
+          "nli_bidir": 0.7625,
+          "bge_large_cos": 0.979,
+          "noncopy_valid_yield": 0.1062,
+          "lexical_novelty": 0.1418,
+          "one_minus_self_bleu2": 0.0792,
+          "distinct_2": 0.3589,
+          "exact_collision": 0.25
+        },
+        "Long (23+w)": {
+          "nli_bidir": 0.925,
+          "bge_large_cos": 0.9928,
+          "noncopy_valid_yield": 0.0063,
+          "lexical_novelty": 0.0533,
+          "one_minus_self_bleu2": 0.0499,
+          "distinct_2": 0.3071,
+          "exact_collision": 0.25
+        },
+        "Cross-Len Short": {
+          "nli_bidir": 0.75,
+          "bge_large_cos": 0.9562,
+          "noncopy_valid_yield": 0.4,
+          "lexical_novelty": 0.2566,
+          "one_minus_self_bleu2": 0.2223,
+          "distinct_2": 0.4802,
+          "exact_collision": 0.2562
+        },
+        "Cross-Len Long": {
+          "nli_bidir": 0.8438,
+          "bge_large_cos": 0.9562,
+          "noncopy_valid_yield": 0.4562,
+          "lexical_novelty": 0.2945,
+          "one_minus_self_bleu2": 0.1828,
+          "distinct_2": 0.4434,
+          "exact_collision": 0.2594
+        }
+      },
+      "bart_std_T0.75": {
+        "Medium (12-22w)": {
+          "nli_bidir": 0.7625,
+          "bge_large_cos": 0.978,
+          "noncopy_valid_yield": 0.0938,
+          "lexical_novelty": 0.1402,
+          "one_minus_self_bleu2": 0.0845,
+          "distinct_2": 0.3607,
+          "exact_collision": 0.2531
+        },
+        "Long (23+w)": {
+          "nli_bidir": 0.9187,
+          "bge_large_cos": 0.9933,
+          "noncopy_valid_yield": 0.0,
+          "lexical_novelty": 0.0534,
+          "one_minus_self_bleu2": 0.0493,
+          "distinct_2": 0.307,
+          "exact_collision": 0.25
+        },
+        "Cross-Len Short": {
+          "nli_bidir": 0.7312,
+          "bge_large_cos": 0.9568,
+          "noncopy_valid_yield": 0.3937,
+          "lexical_novelty": 0.2547,
+          "one_minus_self_bleu2": 0.209,
+          "distinct_2": 0.4705,
+          "exact_collision": 0.2531
+        },
+        "Cross-Len Long": {
+          "nli_bidir": 0.7812,
+          "bge_large_cos": 0.9522,
+          "noncopy_valid_yield": 0.425,
+          "lexical_novelty": 0.297,
+          "one_minus_self_bleu2": 0.1717,
+          "distinct_2": 0.4374,
+          "exact_collision": 0.2594
+        }
+      },
+      "bart_std_T0.95": {
+        "Medium (12-22w)": {
+          "nli_bidir": 0.7688,
+          "bge_large_cos": 0.9764,
+          "noncopy_valid_yield": 0.125,
+          "lexical_novelty": 0.1463,
+          "one_minus_self_bleu2": 0.0937,
+          "distinct_2": 0.3673,
+          "exact_collision": 0.2531
+        },
+        "Long (23+w)": {
+          "nli_bidir": 0.925,
+          "bge_large_cos": 0.9936,
+          "noncopy_valid_yield": 0.0125,
+          "lexical_novelty": 0.0533,
+          "one_minus_self_bleu2": 0.0486,
+          "distinct_2": 0.3057,
+          "exact_collision": 0.25
+        },
+        "Cross-Len Short": {
+          "nli_bidir": 0.7312,
+          "bge_large_cos": 0.9551,
+          "noncopy_valid_yield": 0.3937,
+          "lexical_novelty": 0.2616,
+          "one_minus_self_bleu2": 0.217,
+          "distinct_2": 0.4793,
+          "exact_collision": 0.2531
+        },
+        "Cross-Len Long": {
+          "nli_bidir": 0.8063,
+          "bge_large_cos": 0.9519,
+          "noncopy_valid_yield": 0.4875,
+          "lexical_novelty": 0.3064,
+          "one_minus_self_bleu2": 0.1796,
+          "distinct_2": 0.4416,
+          "exact_collision": 0.2594
+        }
+      },
+      "bart_std_T1.15": {
+        "Medium (12-22w)": {
+          "nli_bidir": 0.8125,
+          "bge_large_cos": 0.9811,
+          "noncopy_valid_yield": 0.1562,
+          "lexical_novelty": 0.1353,
+          "one_minus_self_bleu2": 0.0948,
+          "distinct_2": 0.3662,
+          "exact_collision": 0.2531
+        },
+        "Long (23+w)": {
+          "nli_bidir": 0.9,
+          "bge_large_cos": 0.9927,
+          "noncopy_valid_yield": 0.0125,
+          "lexical_novelty": 0.0535,
+          "one_minus_self_bleu2": 0.0418,
+          "distinct_2": 0.3031,
+          "exact_collision": 0.25
+        },
+        "Cross-Len Short": {
+          "nli_bidir": 0.7688,
+          "bge_large_cos": 0.957,
+          "noncopy_valid_yield": 0.4313,
+          "lexical_novelty": 0.2604,
+          "one_minus_self_bleu2": 0.21,
+          "distinct_2": 0.4729,
+          "exact_collision": 0.2531
+        },
+        "Cross-Len Long": {
+          "nli_bidir": 0.8125,
+          "bge_large_cos": 0.955,
+          "noncopy_valid_yield": 0.4625,
+          "lexical_novelty": 0.2961,
+          "one_minus_self_bleu2": 0.1773,
+          "distinct_2": 0.4424,
+          "exact_collision": 0.2594
+        }
+      },
+      "bart_coverage_T0.75": {
+        "Medium (12-22w)": {
+          "nli_bidir": 0.725,
+          "bge_large_cos": 0.9639,
+          "noncopy_valid_yield": 0.1437,
+          "lexical_novelty": 0.1983,
+          "one_minus_self_bleu2": 0.1926,
+          "distinct_2": 0.43,
+          "exact_collision": 0.3375
+        },
+        "Long (23+w)": {
+          "nli_bidir": 0.8562,
+          "bge_large_cos": 0.9871,
+          "noncopy_valid_yield": 0.075,
+          "lexical_novelty": 0.0905,
+          "one_minus_self_bleu2": 0.0921,
+          "distinct_2": 0.3353,
+          "exact_collision": 0.4125
+        },
+        "Cross-Len Short": {
+          "nli_bidir": 0.6375,
+          "bge_large_cos": 0.9392,
+          "noncopy_valid_yield": 0.3625,
+          "lexical_novelty": 0.3234,
+          "one_minus_self_bleu2": 0.3439,
+          "distinct_2": 0.5828,
+          "exact_collision": 0.325
+        },
+        "Cross-Len Long": {
+          "nli_bidir": 0.6562,
+          "bge_large_cos": 0.9245,
+          "noncopy_valid_yield": 0.4688,
+          "lexical_novelty": 0.4115,
+          "one_minus_self_bleu2": 0.3545,
+          "distinct_2": 0.5779,
+          "exact_collision": 0.2719
+        }
+      },
+      "bart_coverage_T0.95": {
+        "Medium (12-22w)": {
+          "nli_bidir": 0.7,
+          "bge_large_cos": 0.9501,
+          "noncopy_valid_yield": 0.225,
+          "lexical_novelty": 0.2432,
+          "one_minus_self_bleu2": 0.2671,
+          "distinct_2": 0.4912,
+          "exact_collision": 0.2719
+        },
+        "Long (23+w)": {
+          "nli_bidir": 0.7438,
+          "bge_large_cos": 0.9773,
+          "noncopy_valid_yield": 0.0875,
+          "lexical_novelty": 0.1394,
+          "one_minus_self_bleu2": 0.1668,
+          "distinct_2": 0.3956,
+          "exact_collision": 0.3312
+        },
+        "Cross-Len Short": {
+          "nli_bidir": 0.5687,
+          "bge_large_cos": 0.9178,
+          "noncopy_valid_yield": 0.3875,
+          "lexical_novelty": 0.3993,
+          "one_minus_self_bleu2": 0.5205,
+          "distinct_2": 0.7072,
+          "exact_collision": 0.2531
+        },
+        "Cross-Len Long": {
+          "nli_bidir": 0.4625,
+          "bge_large_cos": 0.894,
+          "noncopy_valid_yield": 0.3688,
+          "lexical_novelty": 0.4854,
+          "one_minus_self_bleu2": 0.535,
+          "distinct_2": 0.7074,
+          "exact_collision": 0.25
+        }
+      },
+      "bart_timer_T0.75": {
+        "Medium (12-22w)": {
+          "nli_bidir": 0.5062,
+          "bge_large_cos": 0.9383,
+          "noncopy_valid_yield": 0.1625,
+          "lexical_novelty": 0.2999,
+          "one_minus_self_bleu2": 0.2758,
+          "distinct_2": 0.4977,
+          "exact_collision": 0.3375
+        },
+        "Long (23+w)": {
+          "nli_bidir": 0.3625,
+          "bge_large_cos": 0.9214,
+          "noncopy_valid_yield": 0.175,
+          "lexical_novelty": 0.3046,
+          "one_minus_self_bleu2": 0.2899,
+          "distinct_2": 0.4959,
+          "exact_collision": 0.25
+        },
+        "Cross-Len Short": {
+          "nli_bidir": 0.475,
+          "bge_large_cos": 0.9098,
+          "noncopy_valid_yield": 0.25,
+          "lexical_novelty": 0.4227,
+          "one_minus_self_bleu2": 0.4093,
+          "distinct_2": 0.6035,
+          "exact_collision": 0.3063
+        },
+        "Cross-Len Long": {
+          "nli_bidir": 0.5062,
+          "bge_large_cos": 0.9065,
+          "noncopy_valid_yield": 0.3438,
+          "lexical_novelty": 0.4697,
+          "one_minus_self_bleu2": 0.4247,
+          "distinct_2": 0.5989,
+          "exact_collision": 0.2844
+        }
+      },
+      "bart_timer_T0.95": {
+        "Medium (12-22w)": {
+          "nli_bidir": 0.4188,
+          "bge_large_cos": 0.9207,
+          "noncopy_valid_yield": 0.2,
+          "lexical_novelty": 0.3653,
+          "one_minus_self_bleu2": 0.4017,
+          "distinct_2": 0.5939,
+          "exact_collision": 0.2719
+        },
+        "Long (23+w)": {
+          "nli_bidir": 0.2875,
+          "bge_large_cos": 0.9034,
+          "noncopy_valid_yield": 0.1375,
+          "lexical_novelty": 0.3563,
+          "one_minus_self_bleu2": 0.3952,
+          "distinct_2": 0.5813,
+          "exact_collision": 0.25
+        },
+        "Cross-Len Short": {
+          "nli_bidir": 0.3875,
+          "bge_large_cos": 0.8869,
+          "noncopy_valid_yield": 0.2562,
+          "lexical_novelty": 0.5093,
+          "one_minus_self_bleu2": 0.5576,
+          "distinct_2": 0.7143,
+          "exact_collision": 0.2781
+        },
+        "Cross-Len Long": {
+          "nli_bidir": 0.4062,
+          "bge_large_cos": 0.8907,
+          "noncopy_valid_yield": 0.3438,
+          "lexical_novelty": 0.5383,
+          "one_minus_self_bleu2": 0.5696,
+          "distinct_2": 0.7232,
+          "exact_collision": 0.2656
+        }
+      },
+      "dtm_rspd_lam0.00": {
+        "Medium (12-22w)": {
+          "nli_bidir": 0.5062,
+          "bge_large_cos": 0.9423,
+          "noncopy_valid_yield": 0.225,
+          "lexical_novelty": 0.3084,
+          "one_minus_self_bleu2": 0.2658,
+          "distinct_2": 0.4985,
+          "exact_collision": 0.2906
+        },
+        "Long (23+w)": {
+          "nli_bidir": 0.3812,
+          "bge_large_cos": 0.9245,
+          "noncopy_valid_yield": 0.1625,
+          "lexical_novelty": 0.3083,
+          "one_minus_self_bleu2": 0.2819,
+          "distinct_2": 0.509,
+          "exact_collision": 0.2562
+        },
+        "Cross-Len Short": {
+          "nli_bidir": 0.5687,
+          "bge_large_cos": 0.9244,
+          "noncopy_valid_yield": 0.3812,
+          "lexical_novelty": 0.3941,
+          "one_minus_self_bleu2": 0.4166,
+          "distinct_2": 0.6306,
+          "exact_collision": 0.2938
+        },
+        "Cross-Len Long": {
+          "nli_bidir": 0.5188,
+          "bge_large_cos": 0.892,
+          "noncopy_valid_yield": 0.4062,
+          "lexical_novelty": 0.4882,
+          "one_minus_self_bleu2": 0.4632,
+          "distinct_2": 0.6604,
+          "exact_collision": 0.2625
+        }
+      },
+      "dtm_rspd_lam0.45": {
+        "Medium (12-22w)": {
+          "nli_bidir": 0.4938,
+          "bge_large_cos": 0.9428,
+          "noncopy_valid_yield": 0.225,
+          "lexical_novelty": 0.3069,
+          "one_minus_self_bleu2": 0.2582,
+          "distinct_2": 0.495,
+          "exact_collision": 0.2844
+        },
+        "Long (23+w)": {
+          "nli_bidir": 0.3812,
+          "bge_large_cos": 0.9242,
+          "noncopy_valid_yield": 0.175,
+          "lexical_novelty": 0.3118,
+          "one_minus_self_bleu2": 0.2827,
+          "distinct_2": 0.5127,
+          "exact_collision": 0.2594
+        },
+        "Cross-Len Short": {
+          "nli_bidir": 0.575,
+          "bge_large_cos": 0.9253,
+          "noncopy_valid_yield": 0.3937,
+          "lexical_novelty": 0.3944,
+          "one_minus_self_bleu2": 0.422,
+          "distinct_2": 0.6339,
+          "exact_collision": 0.2938
+        },
+        "Cross-Len Long": {
+          "nli_bidir": 0.525,
+          "bge_large_cos": 0.8951,
+          "noncopy_valid_yield": 0.4125,
+          "lexical_novelty": 0.4858,
+          "one_minus_self_bleu2": 0.4651,
+          "distinct_2": 0.6621,
+          "exact_collision": 0.2625
+        }
+      },
+      "dtm_rspd_lam0.75": {
+        "Medium (12-22w)": {
+          "nli_bidir": 0.5,
+          "bge_large_cos": 0.9428,
+          "noncopy_valid_yield": 0.2188,
+          "lexical_novelty": 0.3063,
+          "one_minus_self_bleu2": 0.2584,
+          "distinct_2": 0.4956,
+          "exact_collision": 0.2844
+        },
+        "Long (23+w)": {
+          "nli_bidir": 0.375,
+          "bge_large_cos": 0.9249,
+          "noncopy_valid_yield": 0.1625,
+          "lexical_novelty": 0.3119,
+          "one_minus_self_bleu2": 0.2867,
+          "distinct_2": 0.5155,
+          "exact_collision": 0.2594
+        },
+        "Cross-Len Short": {
+          "nli_bidir": 0.5625,
+          "bge_large_cos": 0.9225,
+          "noncopy_valid_yield": 0.3875,
+          "lexical_novelty": 0.4024,
+          "one_minus_self_bleu2": 0.4363,
+          "distinct_2": 0.6451,
+          "exact_collision": 0.2875
+        },
+        "Cross-Len Long": {
+          "nli_bidir": 0.4875,
+          "bge_large_cos": 0.8934,
+          "noncopy_valid_yield": 0.375,
+          "lexical_novelty": 0.4934,
+          "one_minus_self_bleu2": 0.4775,
+          "distinct_2": 0.6691,
+          "exact_collision": 0.2625
+        }
+      },
+      "dtm_rspd_lam0.92": {
+        "Medium (12-22w)": {
+          "nli_bidir": 0.4875,
+          "bge_large_cos": 0.9437,
+          "noncopy_valid_yield": 0.2125,
+          "lexical_novelty": 0.3028,
+          "one_minus_self_bleu2": 0.2589,
+          "distinct_2": 0.4969,
+          "exact_collision": 0.2875
+        },
+        "Long (23+w)": {
+          "nli_bidir": 0.3563,
+          "bge_large_cos": 0.9244,
+          "noncopy_valid_yield": 0.1562,
+          "lexical_novelty": 0.3146,
+          "one_minus_self_bleu2": 0.2906,
+          "distinct_2": 0.5202,
+          "exact_collision": 0.2562
+        },
+        "Cross-Len Short": {
+          "nli_bidir": 0.5375,
+          "bge_large_cos": 0.9205,
+          "noncopy_valid_yield": 0.3688,
+          "lexical_novelty": 0.4093,
+          "one_minus_self_bleu2": 0.4467,
+          "distinct_2": 0.6507,
+          "exact_collision": 0.2844
+        },
+        "Cross-Len Long": {
+          "nli_bidir": 0.475,
+          "bge_large_cos": 0.8925,
+          "noncopy_valid_yield": 0.3563,
+          "lexical_novelty": 0.4913,
+          "one_minus_self_bleu2": 0.492,
+          "distinct_2": 0.676,
+          "exact_collision": 0.2656
+        }
+      }
+    },
+    "paired_pos_neg_distinct_rate": {
+      "dtm_rspd_lam0.00": 0.0,
+      "dtm_rspd_lam0.45": 0.1406,
+      "dtm_rspd_lam0.75": 0.1875,
+      "dtm_rspd_lam0.92": 0.2656
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "quartile_increment_share_oracle_pct": {
+    "Q1": 7.204037914066751,
+    "Q2": 17.892817542597296,
+    "Q3": 23.845656146324963,
+    "Q4": 8.448869785048242
+  },
+  "quartile_increment_share_continuous_pct": {
+    "Q1": 11.444028918941816,
+    "Q2": 11.61931753324877,
+    "Q3": 12.593495639661947,
+    "Q4": 26.126022734479882
+  },
+  "matched_length_probe": {
+    "Uniform-Timer": {
+      "all_avg": 0.6707818508148193,
+      "all_exact4": 0.17798353731632233,
+      "t3_avg": 0.6334876418113708,
+      "t3_exact4": 0.18209876120090485
+    },
+    "Discrete Thought-ID R_t": {
+      "all_avg": 0.46630656719207764,
+      "all_exact4": 0.09773661941289902,
+      "t3_avg": 0.47453707456588745,
+      "t3_exact4": 0.12037037312984467
+    },
+    "Base LM Decoder Hidden": {
+      "all_avg": 0.9999999403953552,
+      "all_exact4": 0.9999999403953552,
+      "t3_avg": 1.0,
+      "t3_exact4": 1.0
+    },
+    "Coverage Baseline (Mi/Tu)": {
+      "all_avg": 0.7795781493186951,
+      "all_exact4": 0.40123456716537476,
+      "t3_avg": 0.7878086566925049,
+      "t3_exact4": 0.4444444477558136
+    },
+    "Continuous DTM-RSPD R_t": {
+      "all_avg": 0.9999999403953552,
+      "all_exact4": 0.9999999403953552,
+      "t3_avg": 1.0,
+      "t3_exact4": 1.0
+    }
+  },
+  "paired_generation": {
+    "p0_valid_rate": 0.9127604166666666,
+    "pm_valid_rate": 0.9036458333333334,
+    "exact_marginal_conservation_tv": 0.02105615816253703,
+    "exact_collision_independent": 0.04994798839713136,
+    "exact_collision_paired": 0.04123873554635793,
+    "exact_viewpoint_js_bits": 0.13108555861981586,
+    "empirical_marginal_tv": 0.5002170138888888,
+    "empirical_collision_independent": 0.07999674479166667,
+    "empirical_collision_paired": 0.04188368055555555,
+    "empirical_viewpoint_js_bits": 0.8655095894037422
+  }
+}

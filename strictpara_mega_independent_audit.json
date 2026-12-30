@@ -1,0 +1,57 @@
+{
+  "total_rows": {
+    "train": 463309,
+    "val": 54332,
+    "test": 72671
+  },
+  "provenance_breakdown": {
+    "train_human_authored": 423734,
+    "train_paws_controlled_human_annotated": 39575,
+    "val_human_authored": 51071,
+    "val_paws_controlled_human_annotated": 3261,
+    "test_human_authored": 63792,
+    "test_paws_controlled_human_annotated": 8879
+  },
+  "independent_cross_audit_n1200": {
+    "bge_base_label_roc_auc": 0.8361,
+    "roberta_bertscore_roc_auc": 0.7632,
+    "unrelated_pair_bge_cos_mean": 0.3347,
+    "by_tier": {
+      "gold_085": {
+        "n": 400,
+        "bge_large_cos_mean": 0.9459,
+        "bge_large_cos_std": 0.0485,
+        "roberta_bertscore_f1_mean": 0.9646
+      },
+      "silver_080": {
+        "n": 200,
+        "bge_large_cos_mean": 0.9051,
+        "bge_large_cos_std": 0.0659,
+        "roberta_bertscore_f1_mean": 0.9501
+      },
+      "discovered_fp_hard_neg": {
+        "n": 300,
+        "bge_large_cos_mean": 0.8585,
+        "bge_large_cos_std": 0.0787,
+        "roberta_bertscore_f1_mean": 0.9386
+      },
+      "verified_neg": {
+        "n": 300,
+        "bge_large_cos_mean": 0.7056,
+        "bge_large_cos_std": 0.186,
+        "roberta_bertscore_f1_mean": 0.91
+      }
+    }
+  },
+  "near_duplicate_check_test_vs_train": {
+    "unique_test_sents": 80857,
+    "unique_train_sents": 564976,
+    "exact_lowercase_overlap": 0,
+    "sample_n_test": 2000,
+    "sample_n_train_ref": 20000,
+    "bge_base_cos_ge_094_rate": 0.0085,
+    "bge_base_cos_ge_097_rate": 0.001,
+    "token_jaccard_ge_085_rate": 0.002
+  },
+  "human_audit_csv": "StrictPara_EN_Mega\\human_audit_sample_300.csv"
+}

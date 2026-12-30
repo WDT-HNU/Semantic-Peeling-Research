@@ -1,0 +1,7 @@
+{
+  "variant": "bart_timer",
+  "epoch": 2,
+  "total_params": 151869187,
+  "ce": 1.1191380023956299,
+  "elapsed_s": 1745.6
+}

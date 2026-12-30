@@ -1,0 +1,24 @@
+# Python virtual environment and caches
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Model weight binaries (tracked via metadata JSONs)
+*.pt
+*.pth
+*.bin
+*.safetensors
+checkpoints/
+
+# Raw uncompressed >100MB train split (reconstruct via StrictPara_EN_Mega/unpack_train.py)
+StrictPara_EN_Mega/train.jsonl
+
+# Build / staging artifacts
+.release_staging/
+paper/_build/
+paper/DTM_RSPD_paper.pdf
+
+# OS artifacts
+.DS_Store
+Thumbs.db

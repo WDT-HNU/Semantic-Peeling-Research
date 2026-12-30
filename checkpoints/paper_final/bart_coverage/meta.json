@@ -1,0 +1,7 @@
+{
+  "variant": "bart_coverage",
+  "epoch": 2,
+  "total_params": 140012545,
+  "ce": 0.7681399583816528,
+  "elapsed_s": 839.6
+}

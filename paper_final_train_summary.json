@@ -1,0 +1,19 @@
+{
+  "dtm_rspd": {
+    "variant": "dtm_rspd",
+    "total_params": 151869187,
+    "trainable_params": 151869187,
+    "ce": 1.1188067197799683,
+    "elapsed_s": 2688.0,
+    "s2_tens": 0.6208139657974243,
+    "s2_doob": 0.003580451477319002,
+    "s2_g_std": 1.0947
+  },
+  "bart_timer": {
+    "variant": "bart_timer",
+    "total_params": 151869187,
+    "trainable_params": 151869187,
+    "ce": 1.1191380023956299,
+    "elapsed_s": 1745.6
+  }
+}

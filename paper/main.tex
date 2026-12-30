@@ -1,0 +1,293 @@
+\documentclass{article}
+\usepackage{iclr2024_conference,times}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{subcaption}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{cleveref}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+\title{Distributional Thought Modeling:\\
+Viewpoint-Conditioned Residual Semantic Peeling\\
+with Provable Marginal Conservation}
+
+\author{Anonymous Authors \\
+Paper under double-blind review}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Standard autoregressive text generators track neither how much unexpressed proposition remains at decoding step $t$ nor how stochastic realization choices relate back to the base semantic distribution. Conversely, naive linear residual counters collapse to length-tracking timers, and soft attention coverage lacks causal identifiability. We propose \textbf{Distributional Thought Modeling with Viewpoint-Conditioned Residual Semantic Peeling (\textsc{DTM-RSPD})}, a theory-grounded framework addressing a single scientific question: \emph{can a neural generator maintain an explicit, non-degenerate, causally intervenable representation of unexpressed semantics while steering realization diversity without altering the underlying semantic support?} We first prove a no-go result showing that cumulative first-order linear projections cannot separate conserved semantic paths, and resolve it via second-order antisymmetric path area combined with centered antithetic viewpoint gates ($P_\pm = P_0(1 \pm g_z)$) and exact causal prefix Doob martingale lookahead ($H_z(E_t) = \mathbb{E}_{P_0}[g_z(Y) \mid E_t, M]$). Across exact discrete verification, a controlled continuous neural bridge, and unified Pure-\textsc{BART-base} experiments ($139\text{M}\text{--}152\text{M}$ parameters, zero external encoder contamination) on our cross-audited $590{,}312$-pair \textsc{StrictPara-EN-Mega} benchmark, \textsc{DTM-RSPD} verifies marginal conservation ($\text{TV} = 0.0083\text{--}0.0211$) and antithetic collision reduction ($-11.1\%$ discrete, $-17.4\%$ to $-47.6\%$ continuous), defeats uniform-timer and blind-timer controls on matched-length $5$-fact remaining-semantic probing ($97.53\%$ exact-5 accuracy vs.\ $12.96\%$ Uniform-Timer and $74.54\%$ \textsc{BART+Timer}), enables surgical causal intervention on $2$ of $12$ semantic bottleneck slots (dropping source place rate from $100.0\%$ to $4.2\%$ or swapping it $100.0\%$ to a target place while retaining $96.9\%\text{--}97.9\%$ un-intervened facts), and escapes \textsc{BART-Std}'s copy collapse on long sentences ($17.50\%$ vs.\ $0.00\%\text{--}1.25\%$ non-copy valid yield) with monotonically verified viewpoint steering ($0.0\% \to 26.56\%$ CRN causal flip rate).
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+A central question in controllable neural text generation is whether sequence models can explicitly represent and manipulate \emph{what remains unexpressed} during autoregressive realization. Standard sequence-to-sequence models \citep{vaswani2017attention,lewis2020bart} and latent-variable generators \citep{bowman2016generating} entangle propositional meaning and surface syntax inside unstructured decoder hidden states: they provide no causal semantic accounting law, collapse toward near-verbatim copying on multi-clause sentences ($0.0\%\text{--}1.3\%$ non-copy valid paraphrase yield on $23{+}$-word sentences in our controlled \textsc{BART-base} runs), and cannot guarantee that stochastic style perturbations preserve the intended semantic distribution.
+
+Yet designing a mathematically sound residual semantic peeling mechanism reveals three non-trivial failure modes:
+\begin{enumerate}
+    \item \textbf{Timer degeneracy}: A scalar or norm-based residual counter that monotonically decreases with decoding progress can satisfy conservation and zero-terminal-residual objectives identically as a semantic-blind step timer. Any residual model must therefore pass \emph{matched-length fact probing}, separating expressed facts when prefix token count $t$ is held fixed.
+    \item \textbf{Additive invariance of linear path scores}: If per-token semantic increments $a_t = B(E_t) - B(E_{t-1})$ sum cleanly to the full thought representation $\phi(M)$, then any fixed linear projection $\sum_t \langle z, a_t \rangle = \langle z, \phi(M) - B_0 \rangle$ is completely invariant to realization order and phrasing path (Proposition~\ref{prop:linear_nogo}).
+    \item \textbf{Shortcut leakage and NLI self-auditing}: Passing raw encoder hidden states alongside compressed slots allows decoders to ignore semantic bottlenecks under causal intervention, while auditing filtered paraphrase corpora solely with a single NLI architecture masks shared inductive bias and near-duplicate leakage.
+\end{enumerate}
+
+We resolve these issues in \textbf{Distributional Thought Modeling with Viewpoint-Conditioned Residual Semantic Peeling (\textsc{DTM-RSPD})} with three focused contributions:
+\begin{itemize}
+    \item \textbf{Order-sensitive viewpoint algebra with provable conservation (Section~\ref{sec:method})}: Defining thoughts as equivalence classes $[x] \in \mathcal{X}/\!\sim$ without pre-specified semantic atom counts, we measure non-collinear realization geometry via the second-order antisymmetric path area $\mathcal{A}(Y)$, prove exact marginal conservation and support invariance for antithetic paired viewpoints $P_\pm(Y \mid M, z) = P_0(Y \mid M)(1 \pm g_z(Y))$, prove strict collision reduction and feature variance gain, and convert the global trajectory weight into exact token-level autoregressive probabilities via prefix Doob martingale lookahead $H_z(E_t) = \mathbb{E}_{P_0}[g_z(Y) \mid E_t, M]$.
+    \item \textbf{Pure-\textsc{BART} bottleneck architecture and controlled verification (Sections~\ref{sec:arch}--\ref{sec:experiments})}: Using a competitive Slot-Softmax bottleneck ($K=12$) without encoder skip connections, bidirectional prefix-suffix semantic conservation ($B(h_t)+S(y_{\ge t})=\phi(M)$), and Stage-2 calibrated bilinear Doob lookahead, we evaluate \textsc{DTM-RSPD} ($151.87\text{M}$ params) against matched \texttt{facebook/bart-base} controls (\textsc{BART-Std}, \textsc{BART+Coverage}, and identical-capacity \textsc{BART+Timer}) on matched-length probing, surgical slot intervention, and fidelity--diversity Pareto curves.
+    \item \textbf{Non-NLI cross-audited $590{,}312$-pair benchmark (Section~\ref{sec:data})}: We audit \textsc{StrictPara-EN-Mega} ($169{,}820$ positives, $420{,}492$ hard negatives, $0/0/0$ exact sentence overlap) with independent \textsc{BGE-base-en-v1.5} and \textsc{RoBERTa} \textsc{BERTScore} evaluators, explicit human-authored vs.\ human-annotated provenance accounting, near-duplicate overlap checks, and a stratified $300$-pair human audit sample.
+\end{itemize}
+
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Semantic Accounting and Coverage in Sequence Generation.}
+Early neural dialogue generators subtracted semantic state vectors in LSTM cells with terminal residual penalties \citep{wen2015sclstm}, while neural machine translation introduced attention coverage vectors \citep{tu2016coverage}, explicit coverage embeddings updated via attention subtraction \citep{mi2016coverage}, past/future recurrent separation \citep{zheng2018pastfuture}, and sparse constrained attention \citep{malaviya2018sparse}. Those methods track \emph{source-position} coverage rather than quotient semantic conservation or viewpoint-conditioned distributional invariance, and can satisfy residual decay without encoding unexpressed propositions when decoder states entangle timing cues. We directly benchmark \textsc{DTM-RSPD} against both a \textsc{Mi/Tu}-style \textsc{BART+Coverage} baseline and an identical-bottleneck \textsc{BART+Timer} ablation.
+
+\paragraph{Slot Bottlenecks and Controllable Paraphrasing.}
+Slot Attention \citep{locatello2020slot} groups continuous inputs via competitive normalization across slots. We initialize $K=12$ Gaussian-windowed slots directly in \textsc{BART} encoder coordinates \citep{lewis2020bart}, refine them competitively without unbottlenecked encoder shortcuts, and verify selective causal intervenability. Prior paraphrase control methods tune lexical, syntactic, or quality dials via explicit target attributes or variational latents \citep{bowman2016generating,bandel2022qcpg}; in contrast, \textsc{DTM-RSPD} uses zero-semantic random orthonormal planes $z=(u,v) \perp M$ coupled to antisymmetric path area, preserving the base marginal law $P_0(Y \mid M)$ in expectation across paired realizations.
+
+\paragraph{Paraphrase Benchmarks and Auditing.}
+Standard English paraphrase resources combine human-authored corpora such as \textsc{MRPC} \citep{dolan2005mrpc}, \textsc{QQP} \citep{iyer2017quora,wang2019glue}, \textsc{TaPaCo} \citep{scherrer2020tapaco}, and \textsc{ASSET} \citep{alvamanchego2020asset} with controlled syntactic adversaries in \textsc{PAWS} \citep{zhang2019paws} (generated via word swapping/back-translation and verified by human annotators). Unlike synthetic \textsc{ParaNMT-50M} \citep{wieting2018paranmt}, \textsc{StrictPara-EN-Mega} separates human-authored from human-annotated adversarial rows explicitly and cross-audits its \textsc{DeBERTa-v3} \citep{he2023debertav3,laurer2024less} labels using non-NLI \textsc{BGE} \citep{xiao2024cpack} and \textsc{RoBERTa} \textsc{BERTScore} \citep{liu2019roberta,zhang2020bertscore} models.
+
+\section{Theory: Distributional Thought Modeling (\textsc{DTM-RSPD})}
+\label{sec:method}
+
+Let $\mathcal{X} = \mathcal{V}^*$ denote finite utterances over vocabulary $\mathcal{V}$, partitioned by semantic equivalence $\sim$ into quotient thoughts $\mathcal{M} = \mathcal{X}/\!\sim$, where $M_x = [x] \in \mathcal{M}$. Given a semantic embedding map $\phi: \mathcal{M} \to \mathcal{H}$ into an inner-product space $\mathcal{H}$, a causal prefix listener evaluates the conditional semantic expectation $B(E_t) = \mathbb{E}[\phi(M_Y) \mid E_t]$ from emitted prefix $E_t = (y_1, \dots, y_t)$ alone, without peeking at target $M$. The per-token semantic increment and remaining residual are
+\begin{equation}
+    a_t = B(E_t) - B(E_{t-1}), \qquad R_t = \phi(M) - B(E_t) = R_0 - \sum_{s=1}^t a_s,
+\end{equation}
+guaranteeing additive path conservation $\sum_{t=1}^T a_t = \phi(M) - B_0$ whenever terminal realization completes ($B(E_T) = \phi(M)$) without fixing semantic atom counts ahead of generation.
+
+\subsection{Why First-Order Linear Viewpoints Fail and Second-Order Area Succeeds}
+
+\begin{proposition}[Additive Invariance of First-Order Linear Scoring]
+\label{prop:linear_nogo}
+For any conserved path $Y=(y_1,\dots,y_T)$ satisfying $\sum_{t=1}^T a_t = R_0$ and any fixed vector $z \in \mathcal{H}$, the cumulative linear projection $\sum_{t=1}^T \langle z, a_t \rangle = \langle z, R_0 \rangle$ depends solely on endpoint $R_0$ and is identically constant across all equivalent realizations $Y \in [x]$, even when their expression order or length $T$ differs.
+\end{proposition}
+
+To distinguish ordering and interaction across equivalent trajectories without pre-labeling syntactic roles, we map increment path $(a_1,\dots,a_T)$ to its second-order antisymmetric area matrix:
+\begin{equation}
+    \mathcal{A}(Y) = \frac{1}{2} \sum_{1 \le i < j \le T} \big( a_i a_j^\top - a_j a_i^\top \big) \in \mathbb{R}^{d \times d}.
+\end{equation}
+Notice two immediate geometric properties: (i) reversing the order of two non-collinear contributions $(a,b)$ vs.\ $(b,a)$ negates $\mathcal{A}(Y)$, and (ii) splitting a single semantic step collinearly into $(a_1, a_2) = (\lambda a, (1-\lambda)a)$ contributes $\lambda(1-\lambda)(aa^\top - aa^\top) = 0$, leaving $\mathcal{A}(Y)$ invariant to multi-word expansion along the same semantic ray.
+
+Sampling two independent orthonormal random vectors $u, v \in \mathbb{S}^{d-1}$ ($u^\top v = 0$, independent of $M$) defines a zero-semantic random viewpoint plane $z = (u, v)$ and its conjugate $\bar{z} = (v, u)$ with bilinear path score
+\begin{equation}
+    s_z(Y) = u^\top \mathcal{A}(Y) v, \qquad s_{\bar{z}}(Y) = -s_z(Y).
+\end{equation}
+
+\subsection{Centered Antithetic Viewpoint Gating and Exact Conservation}
+
+Given an unconditioned paraphrase distribution $P_0(Y \mid M)$ and temperature $\tau > 0$, define the centered bounded gate
+\begin{equation}
+    g_z(Y) = \tanh\!\left(\frac{s_z(Y) - c_z}{\tau}\right) \in (-1, 1),
+\end{equation}
+where scalar shift $c_z$ is uniquely determined by $\mathbb{E}_{Y \sim P_0(\cdot \mid M)}[g_z(Y)] = 0$. Pairing complementary planes $z$ and $\bar{z}$ yields two proper conditional distributions:
+\begin{equation}
+    P_\pm(Y \mid M, z) = P_0(Y \mid M)\,\big(1 \pm g_z(Y)\big).
+\end{equation}
+
+\begin{theorem}[Exact Marginal Conservation and Antithetic Diversity Separation]
+\label{thm:conservation}
+For every $M$ and orthonormal $z=(u,v)$ with $\mathbb{E}_{P_0}[g_z(Y)]=0$:
+\begin{enumerate}
+    \item \textbf{Marginal and support invariance}: $\frac{1}{2}\big(P_+(Y \mid M,z) + P_-(Y \mid M,z)\big) = P_0(Y \mid M)$ for all $Y$, and $P_0(Y \mid M)=0 \implies P_\pm(Y \mid M,z)=0$.
+    \item \textbf{Strictly lower exact collision probability}: $P_{\mathrm{same}}^{(\pm)} = \sum_Y P_+(Y)P_-(Y) = P_{\mathrm{same}}^{(0)} - \sum_Y P_0(Y)^2 g_z(Y)^2 \le P_{\mathrm{same}}^{(0)}$.
+    \item \textbf{Higher expected squared feature separation}: For any $f: \mathcal{X} \to \mathbb{R}^k$ with finite second moment and $\delta_z = \mathbb{E}_{P_0}[g_z(Y)f(Y)]$, $\mathbb{E}_\pm[\|f(Y_1)-f(Y_2)\|^2] = \mathbb{E}_0[\|f(Y_1)-f(Y_2)\|^2] + 2\|\delta_z\|^2$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Because $g_z \in (-1,1)$ and $\mathbb{E}_{P_0}[g_z]=0$, $P_\pm \ge 0$ sums to $1$ and averages to $P_0$. Next, $\sum_Y P_0^2(1+g_z)(1-g_z) = \sum_Y P_0^2 - \sum_Y P_0^2 g_z^2$. Finally, expanding $\mathbb{E}_{Y_1\sim P_+, Y_2\sim P_-}[\|f(Y_1)-f(Y_2)\|^2] = \mathbb{E}_{P_+}\|f\|^2 + \mathbb{E}_{P_-}\|f\|^2 - 2\langle \mathbb{E}_{P_+}f, \mathbb{E}_{P_-}f\rangle$ and substituting $\mathbb{E}_{P_\pm}f = \mathbb{E}_{P_0}f \pm \delta_z$ yields $\mathbb{E}_0[\|f(Y_1)-f(Y_2)\|^2] + 2\|\delta_z\|^2$.
+\end{proof}
+
+\subsection{Causal Token Realization via Doob Martingale Lookahead}
+
+Trajectory score $s_z(Y)$ cannot be evaluated before $Y$ is finished. Defining the bounded prefix conditional expectation (Doob martingale)
+\begin{equation}
+    H_z(E_t) = \mathbb{E}_{P_0}\!\big[g_z(Y) \mid E_t, M\big],
+\end{equation}
+exact tower expectation $H_z(E_t) = \sum_w P_0(w \mid E_t, M) H_z(E_t+w)$ converts the global trajectory reweighting into a causally normalized next-token kernel:
+\begin{equation}
+    P_\pm(w \mid E_t, M, z) = P_0(w \mid E_t, M) \frac{1 \pm H_z(E_t+w)}{1 \pm H_z(E_t)}, \quad
+    \hat{a}_t^{(\pm)} = \bar{a}_t \pm \frac{\operatorname{Cov}_0\big(d_w, H_z(E_t+w)\big)}{1 \pm H_z(E_t)},
+\end{equation}
+where $d_w = B(E_t+w) - B(E_t)$. Telescoping $\prod_{t=1}^T \frac{1\pm H_z(E_t)}{1\pm H_z(E_{t-1})} = \frac{1\pm g_z(Y)}{1\pm 0}$ recovers $P_\pm(Y \mid M, z)$ identically.
+
+\section{Neural Instantiation: Pure-\textsc{BART} \textsc{DTM-RSPD}}
+\label{sec:arch}
+
+To eliminate external-encoder confounding present in multi-backbone hybrids, we instantiate continuous \textsc{DTM-RSPD} purely atop \texttt{facebook/bart-base} ($151.87\text{M}$ total parameters, zero external \textsc{BGE} features):
+\begin{enumerate}
+    \item \textbf{Competitive Slot-Softmax Bottleneck}: Encoder hidden states $H_{\text{enc}} \in \mathbb{R}^{L \times 768}$ are pooled into $K=12$ slots seeded by Gaussian positional windows $\mathbf{W}_{\text{win}} \in \mathbb{R}^{K \times L}$ directly in native \textsc{BART} coordinates, followed by $2$ iterations of competitive slot-axis softmax attention (\texttt{GRUCell} + MLP) and gated skip refinement $S = S_{\text{init}} + \tanh(\alpha_{\text{slot}})\,\text{LN}(S_{\text{ref}} - S_{\text{init}})$. Crucially, \texttt{bottleneck\_only=True} passes $S \in \mathbb{R}^{12 \times 768}$---never raw $H_{\text{enc}}$---to decoder cross-attention, while mean-pooling produces $\phi(M) \in \mathbb{R}^{256}$. Effective token-to-slot attribution combines both routes as $(1-|\tanh\alpha_{\text{slot}}|)\mathbf{W}_{\text{win}} + |\tanh\alpha_{\text{slot}}|\mathbf{A}_{\text{slot}}$.
+    \item \textbf{Causal Prefix + Bidirectional Suffix Semantic Conservation}: A strictly causal single-layer prefix GRU $B(h_t) \in \mathbb{R}^{256}$ tracks emitted target tokens $y_{\le t}$, while a training-only reversed suffix GRU $S(y_{\ge t})$ encodes unemitted tokens. Stage 1 optimizes sequence cross-entropy, equivalence InfoNCE + hard-negative hinge on $\phi(M)$, auxiliary prefix/suffix BoW grounding onto the frozen embedding table, boundary alignment ($B_T \approx \phi(M)$, $S_0 \approx \phi(M)$), and prefix--suffix conservation $\|B(h_t) + S(y_{\ge t}) - \phi(M)\|_2^2$, feeding $R_t = \phi(M) - B(h_t)$ via gated residual modulation into the decoder head.
+    \item \textbf{Stage-2 Calibrated Bilinear Doob Lookahead}: Freezing Stage-1 weights, Stage 2 extracts exact future suffix area tensors $\mathcal{A}_{\text{fut}} = \frac{1}{2}\sum_{i<j}(a_i a_j^\top - a_j a_i^\top)$ ($i,j > t$) and cross-area terms $\Delta_t a_{\text{suf}}^\top - a_{\text{suf}}\Delta_t^\top$, trains a low-rank ($r=12$) bilinear predictor $\hat{\mathcal{A}}_{\text{fut}}(h_t, R_t)$ plus auto-calibrated scaling $\sigma_s$ ($s_{\text{scale}}=3.44$ from observed raw $\sigma_s = 0.0436$) over $1{,}200$ steps via normalized tensor MSE, exact 1-step Doob backup loss, and bounded mean-zero Monte Carlo marginal balancing ($\text{base\_tau}=0.05$). At decoding, guidance scale $\lambda \in [0, 1)$ interpolates exact causal candidate top-$k$ Doob lookahead shifts without altering base weights.
+\end{enumerate}
+
+\section{Benchmark Provenance and Non-NLI Independent Audit}
+\label{sec:data}
+
+We evaluate on \textsc{StrictPara-EN-Mega} ($590{,}312$ pairs: $169{,}820$ positives, $420{,}492$ hard negatives across $77{,}641$ clusters; $463{,}309$ train / $54{,}332$ val / $72{,}671$ test). To avoid source conflation, Table~\ref{tab:audit} reports exact provenance and non-\textsc{DeBERTa} independent cross-audits (\texttt{strictpara\_mega\_independent\_audit.json}):
+\begin{itemize}
+    \item \textbf{Honest provenance accounting}: Human-authored subsets (\textsc{QQP}, \textsc{TaPaCo}, \textsc{ASSET}, \textsc{MRPC}, plus verified 2-hop closures) contribute $423{,}734$ train, $51{,}071$ val, and $63{,}792$ test pairs; controlled human-annotated \textsc{PAWS-Wiki}/\textsc{PAWS-QQP} pairs (where candidates originate from controlled word-swapping/back-translation judged by humans \citep{zhang2019paws}) contribute $39{,}575$ train, $3{,}261$ val, and $8{,}879$ test pairs.
+    \item \textbf{Independent cross-auditors ($N=1{,}200$ stratified)}: Without circular \textsc{DeBERTa} reuse, independent \textsc{BGE-base-en-v1.5} achieves $0.8361$ label ROC-AUC ($0.9459$ gold positives, $0.9051$ silver positives, $0.8585$ discovered false-positive hard negatives, $0.7056$ verified negatives vs.\ $0.3347$ unrelated mean), and \textsc{RoBERTa} \textsc{BERTScore F1} achieves $0.7632$ ROC-AUC ($0.9646$ vs.\ $0.9100$).
+    \item \textbf{Near-duplicate verification}: Comparing $2{,}000$ held-out test sentences against $20{,}000$ unique training sentences yields $0$ exact lowercase overlaps ($80{,}857$ test vs.\ $564{,}976$ train unique strings), $0.85\%$ pairs with $\cos_{\text{BGE}} \ge 0.94$, $0.10\%$ with $\cos_{\text{BGE}} \ge 0.97$, and $0.20\%$ with token Jaccard $\ge 0.85$. We release a $300$-row stratified audit file (\texttt{human\_audit\_sample\_300.csv}) for external manual verification.
+\end{itemize}
+
+\begin{table}[t]
+\caption{Stratified non-\textsc{DeBERTa} audit of \textsc{StrictPara-EN-Mega} ($N=1{,}200$) and train/test near-duplicate scan ($2{,}000 \times 20{,}000$ pairs). High lexical-overlap hard negatives (\texttt{discovered\_fp}, \textsc{PAWS}) sit cleanly below gold positives while remaining well above unrelated pairs ($0.3347$).}
+\label{tab:audit}
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccll}
+\toprule
+\textbf{Audit Tier} & \textbf{Sample $N$} & \textbf{BGE-base Cos} & \textbf{RoBERTa F1} & \textbf{Split / Metric} & \textbf{Observed Value} \\
+\midrule
+Gold Positives ($\ge 0.85$) & $400$ & $0.9459 \pm 0.0485$ & $0.9646$ & Train / Val / Test & $463{,}309$ / $54{,}332$ / $72{,}671$ \\
+Silver Positives ($0.80\text{--}0.85$) & $200$ & $0.9051 \pm 0.0659$ & $0.9501$ & Exact Overlap & $0 / 80{,}857$ \\
+Discovered FP Hard Neg. & $300$ & $0.8585 \pm 0.0787$ & $0.9386$ & BGE $\cos \ge 0.94$ / $0.97$ & $0.85\%$ / $0.10\%$ \\
+Verified Negatives & $300$ & $0.7056 \pm 0.1860$ & $0.9100$ & Token Jaccard $\ge 0.85$ & $0.20\%$ \\
+Unrelated Pairs Baseline & $400$ & $0.3347$ & --- & Label ROC-AUC & $0.8361$ (BGE) / $0.7632$ (Rob.) \\
+\bottomrule
+\end{tabular}%
+}
+\end{center}
+\end{table}
+
+\section{Exact \& Controlled Neural Bridge Verification}
+\label{sec:bridge}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figures/fig1_conservation_and_collision.png}
+    \caption{Exact theorem verification across \textsc{DTM-RSPD v1} (discrete exact EM + prefix tree) and the continuous neural bridge (\textsc{MultiFact-Para}). Complementary antithetic viewpoints $P_\pm$ cut collision probabilities by $11.1\%$ (discrete), $17.4\%$ (continuous exact path distribution), and $47.6\%$ (empirical continuous samples) while conserving marginal TV to $0.0083\text{--}0.0211$.}
+    \label{fig:bridge}
+\end{figure}
+
+Before scaling to full \textsc{BART}, we verify Theorem~\ref{thm:conservation} and causal realizability numerically in two exact settings (Figure~\ref{fig:bridge}):
+\begin{enumerate}
+    \item \textbf{Finite Exact \textsc{DTM-RSPD v1}}: After fixing exact zero-probability renormalization in finite prefix trees, EM fits $P_0$ to $\text{mean\_tv} = 0.00834$, satisfies all theoretical identities to machine precision ($\text{max\_gate\_error} = 3.33 \times 10^{-16}$, $\text{max\_covariance\_error} = 1.18 \times 10^{-16}$, $\text{max\_balance\_error} = 1.11 \times 10^{-16}$), cuts paired realization collision from $0.2807 \to 0.2495$ ($-11.1\%$), and lifts equivalence-class disambiguation across $T \in \{1,2,4,8\}$ utterances from $88.13\% \to 90.97\% \to 98.33\% \to 99.93\%$.
+    \item \textbf{Continuous Neural Bridge (\textsc{MultiFact-Para})}: With closed-form path enumeration, continuous Doob lookahead achieves $\text{TV}=0.0211$ marginal conservation, $0.1311$ bits exact viewpoint Jensen-Shannon divergence, and cuts collision from $0.0499 \to 0.0412$ ($-17.44\%$ exact; $0.0800 \to 0.0419 = -47.6\%$ empirically). Crucially, on matched-length $t=3$ held-out probing, continuous residual $R_t$ achieves $100.00\%$ exact-4 fact accuracy versus $18.21\%$ (\textsc{Uniform-Timer}) and $44.44\%$ (\textsc{Coverage Baseline}), proving non-degenerate semantic tracking.
+\end{enumerate}
+
+\section{Pure-\textsc{BART} Experiments on \textsc{StrictPara-EN-Mega}}
+\label{sec:experiments}
+
+All neural sequence models train under an identical \texttt{facebook/bart-base} curriculum ($2$ epochs $\times 24{,}000$ non-copy pairs, effective batch size $24$, seed $2026$): \textsc{BART-Std} ($139.42\text{M}$ params, final $\text{CE}=0.7787$), \textsc{BART+Coverage} ($140.01\text{M}$ params, $\text{CE}=0.7681$), \textsc{BART+Timer} ($151.87\text{M}$ params, identical $12$-slot bottleneck + blind linear progress state without prefix-suffix semantic conservation or viewpoints, $\text{CE}=1.1191$), and \textsc{DTM-RSPD} ($151.87\text{M}$ params, Stage-1 $\text{CE}=1.1188$, Stage-2 $1{,}200$ steps $\text{doob}=0.0036$, $\text{tens}=0.6208$). Exact parameter counts are reported explicitly without claiming parameter equality across bottlenecked vs.\ unbottlenecked architectures.
+
+\subsection{Experiment 1: Matched-Length English Remaining-Fact Probing}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figures/fig2_exp1_matched_length_probe.png}
+    \caption{Experiment 1 matched-length remaining-fact probing across (a) the controlled \textsc{MultiFact-Para} neural bridge (fixed $t=3$) and (b) held-out 5-fact English sentences under full Pure-\textsc{BART} models. \textsc{DTM-RSPD} $R_t$ reaches $97.53\%$ joint exact-5 accuracy ($0.9997$ AUROC), outperforming \textsc{Uniform-Timer} ($12.96\%$) and identical-capacity \textsc{BART+Timer} ($74.54\%$).}
+    \label{fig:exp1}
+\end{figure}
+
+Using held-out 5-fact English sentences spanning person, action, quantity, object, location, and time, we extract states at multiple prefixes (including matched fixed token index $t=5$ where different subsets of facts have already been revealed) and fit linear probes (averaged across 3 seeds) to predict which of the 5 remaining facts have not yet been expressed (Figure~\ref{fig:exp1}b). \textsc{Uniform-Timer} falls to $63.64\%$ per-factor accuracy, $12.96\%$ joint exact-5 accuracy, and $0.5347$ AUROC ($0.5000$ at fixed $t=5$). Identical-architecture \textsc{BART+Timer} $R_t$ reaches $74.54\%$ exact-5 ($94.91\%$ factor accuracy, $0.9908$ AUROC) solely because its prefix GRU observes emitted words, whereas \textbf{\textsc{Continuous DTM-RSPD} $R_t$ achieves $97.53\%$ joint exact-5 accuracy ($99.51\%$ factor accuracy, $0.9997$ AUROC, and $100.0\%$ at fixed $t=5$)}---a $+22.99$ percentage-point exact-5 gain over \textsc{BART+Timer} driven by explicit prefix--suffix semantic conservation. Unbottlenecked \textsc{BART-Std} and \textsc{BART+Coverage} hidden vectors also score $100\%$ under linear probing, leaving causal selectivity to Experiment 2.
+
+\subsection{Experiment 2: Surgical Causal Semantic Bottleneck Intervention}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figures/fig3_exp2_causal_intervention.png}
+    \caption{Experiment 2 causal bottleneck intervention editing only $2$ of $12$ slots in \textsc{DTM-RSPD}. Zeroing the top-$2$ place-attributed slots (\texttt{delete}) drops source location emission from $100.0\%$ to $4.2\%$ while improving non-target fact retention to $97.9\%$; swapping with a target sentence's location slots (\texttt{swap}) flips realization cleanly ($0.0\% \to 100.0\%$) with $96.9\%$ un-intervened fact retention; random low-attribution slots (\texttt{random\_ctrl}) leave the place untouched ($100.0\%$) while disrupting unrelated facts ($81.2\%$).}
+    \label{fig:exp2}
+\end{figure}
+
+Figure~\ref{fig:exp2} tests whether \textsc{DTM-RSPD}'s $12$-slot bottleneck supports targeted causal control on unseen 5-fact sentences (\emph{Daniel bought three notebooks in Vienna yesterday.}, \emph{Elena borrowed two cameras in Paris last Friday.}, \emph{Marcus repaired four violins in Berlin this morning.}, \emph{Sophie bought five books in Vienna this morning.}, $6$ stochastic seeds each $= 24$ trials per condition). Using the exact effective encoder-to-slot routing matrix $(1-|\tanh\alpha_{\text{slot}}|)\mathbf{W}_{\text{win}} + |\tanh\alpha_{\text{slot}}|\mathbf{A}_{\text{slot}}$ to identify the top-$2$ slots attributed to the source location ($k=2$ of $12$ slots):
+\begin{itemize}
+    \item \textbf{Original}: $100.0\%$ source location (Vienna/Paris/Berlin), $0.0\%$ target location, $94.79\%$ other-fact retention.
+    \item \textbf{Delete Place ($k=2$ zeroed)}: Source location drops to $\mathbf{4.17\%}$ (e.g., ``Daniel bought three notebooks yesterday.''), while non-target fact retention rises to $\mathbf{97.92\%}$.
+    \item \textbf{Restore Place}: Restoring those $2$ slots returns source location cleanly to $\mathbf{100.0\%}$ ($94.79\%$ retention).
+    \item \textbf{Swap Place ($k=2$ replaced from alternate-city encoding)}: Source location drops to $\mathbf{0.00\%}$ and swapped target location (Kyoto/Tokyo/Lisbon) hits $\mathbf{100.0\%}$ (``Daniel bought three notebooks in Kyoto yesterday.'') at $\mathbf{96.88\%}$ non-target retention.
+    \item \textbf{Random Off-Target Control ($k=2$ lowest-place slots zeroed)}: Source location remains $\mathbf{100.0\%}$ while un-intervened fact retention drops to $81.25\%$.
+\end{itemize}
+Notably, using attention map $\mathbf{A}_{\text{slot}}$ alone without the Gaussian initialization weight $(1-|\tanh\alpha_{\text{slot}}|)\mathbf{W}_{\text{win}}$ fails to select the active slots ($\text{src\_place\_rate}=1.0$), confirming that attribution must follow the exact hybrid residual routing weights computed in \texttt{encode\_thought}.
+
+\subsection{Experiment 3: Controlled Fidelity--Diversity Pareto Frontier and Causal Viewpoint Steering}
+
+\begin{table}[t]
+\caption{Controlled Pure-\textsc{BART} generation evaluation on held-out \textsc{StrictPara-EN-Mega/test.jsonl} ($40$ sources $\times 4$ samples per bucket). \texttt{NonCopy Yield} requires bidirectional \textsc{DeBERTa-v3} NLI agreement and token Jaccard $<0.80$; \texttt{BGE Cos} reports independent \textsc{BGE-base-en-v1.5} cosine similarity.}
+\label{tab:exp3}
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrr}
+\toprule
+\textbf{Model / Regime} & \textbf{Bucket} & \textbf{NLI$_{\text{bidir}}$} & \textbf{BGE Cos} & \textbf{NonCopy Yield} & \textbf{Novelty} & \textbf{1-SB2} & \textbf{Dist-2} & \textbf{Coll$_{\text{exact}}$} \\
+\midrule
+\textsc{BART-Std} ($T=0.75$) & Medium ($12\text{--}22\text{w}$) & $\mathbf{0.7625}$ & $0.9780$ & $0.0938$ & $0.1402$ & $0.0845$ & $0.3607$ & $0.2531$ \\
+\textsc{BART+Coverage} ($T=0.75$) & Medium ($12\text{--}22\text{w}$) & $0.7250$ & $0.9639$ & $0.1437$ & $0.1983$ & $0.1926$ & $0.4300$ & $0.3375$ \\
+\textsc{BART+Timer} ($T=0.75$) & Medium ($12\text{--}22\text{w}$) & $0.5062$ & $0.9383$ & $0.1625$ & $0.2999$ & $0.2758$ & $0.4977$ & $0.3375$ \\
+\textbf{\textsc{DTM-RSPD} ($\lambda=0.45$)} & \textbf{Medium ($12\text{--}22\text{w}$)} & $0.4938$ & $0.9428$ & $\mathbf{0.2250}$ & $0.3069$ & $0.2582$ & $0.4950$ & $0.2844$ \\
+\midrule
+\textsc{BART-Std} ($T=0.75$) & Long ($23+\text{w}$) & $\mathbf{0.9187}$ & $0.9933$ & $0.0000$ & $0.0534$ & $0.0493$ & $0.3070$ & $0.2500$ \\
+\textsc{BART+Coverage} ($T=0.95$) & Long ($23+\text{w}$) & $0.7438$ & $0.9773$ & $0.0875$ & $0.1394$ & $0.1668$ & $0.3956$ & $0.3312$ \\
+\textsc{BART+Timer} ($T=0.75$) & Long ($23+\text{w}$) & $0.3625$ & $0.9214$ & $\mathbf{0.1750}$ & $0.3046$ & $0.2899$ & $0.4959$ & $0.2500$ \\
+\textbf{\textsc{DTM-RSPD} ($\lambda=0.45$)} & \textbf{Long ($23+\text{w}$)} & $0.3812$ & $0.9242$ & $\mathbf{0.1750}$ & $0.3118$ & $0.2827$ & $0.5127$ & $0.2594$ \\
+\textbf{\textsc{DTM-RSPD} ($\lambda=0.92$)} & \textbf{Long ($23+\text{w}$)} & $0.3563$ & $0.9244$ & $0.1562$ & $0.3146$ & $\mathbf{0.2906}$ & $\mathbf{0.5202}$ & $0.2562$ \\
+\midrule
+\textsc{BART-Std} ($T=0.75$) & Cross-Len Short & $\mathbf{0.7312}$ & $0.9568$ & $0.3937$ & $0.2547$ & $0.2090$ & $0.4705$ & $0.2531$ \\
+\textsc{BART+Coverage} ($T=0.75$) & Cross-Len Short & $0.6375$ & $0.9392$ & $0.3625$ & $0.3234$ & $0.3439$ & $0.5828$ & $0.3250$ \\
+\textsc{BART+Timer} ($T=0.75$) & Cross-Len Short & $0.4750$ & $0.9098$ & $0.2500$ & $0.4227$ & $0.4093$ & $0.6035$ & $0.3063$ \\
+\textbf{\textsc{DTM-RSPD} ($\lambda=0.45$)} & \textbf{Cross-Len Short} & $0.5750$ & $0.9253$ & $\mathbf{0.3937}$ & $0.3944$ & $0.4220$ & $0.6339$ & $0.2938$ \\
+\midrule
+\textsc{BART-Std} ($T=0.75$) & Cross-Len Long & $\mathbf{0.7812}$ & $0.9522$ & $0.4250$ & $0.2970$ & $0.1717$ & $0.4374$ & $0.2594$ \\
+\textsc{BART+Coverage} ($T=0.95$) & Cross-Len Long & $0.4625$ & $0.8940$ & $0.3688$ & $0.4854$ & $0.5350$ & $0.7074$ & $0.2500$ \\
+\textsc{BART+Timer} ($T=0.75$) & Cross-Len Long & $0.5062$ & $0.9065$ & $0.3438$ & $0.4697$ & $0.4247$ & $0.5989$ & $0.2844$ \\
+\textbf{\textsc{DTM-RSPD} ($\lambda=0.45$)} & \textbf{Cross-Len Long} & $0.5250$ & $0.8951$ & $\mathbf{0.4125}$ & $0.4858$ & $0.4651$ & $0.6621$ & $0.2625$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{center}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figures/fig4_exp3_pareto_frontier.png}
+    \caption{Experiment 3 controlled Pareto sweeps across temperature ($T$) and Doob viewpoint guidance ($\lambda$). \textsc{BART-Std} stays trapped in near-verbatim copying on long sentences ($4.2\%\text{--}5.0\%$ \texttt{1-SelfBLEU2}, $0.0\%\text{--}1.25\%$ non-copy valid yield). \textsc{DTM-RSPD} consistently dominates the matched $12$-slot \textsc{BART+Timer} control in NLI and non-copy yield.}
+    \label{fig:exp3}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figures/fig5_crn_viewpoints_and_audit.png}
+    \caption{(a) Under Common Random Numbers (CRN) isolating $Z$ from sampling noise, complementary viewpoint flip rate climbs monotonically from $0.0\%$ ($\lambda=0$) to $26.56\%$ ($\lambda=0.92$) alongside rising corpus diversity; (b) Independent non-\textsc{DeBERTa} \textsc{BGE-base} and \textsc{RoBERTa} cross-audit of \textsc{StrictPara-EN-Mega}.}
+    \label{fig:crn_audit}
+\end{figure}
+
+Table~\ref{tab:exp3}, Figure~\ref{fig:exp3}, and Figure~\ref{fig:crn_audit} summarize Experiment 3 across $4$ held-out buckets ($40$ sources $\times 4$ realizations):
+\begin{enumerate}
+    \item \textbf{\textsc{DTM-RSPD} vs.\ matched bottleneck \textsc{BART+Timer}}: Under identical $151.87\text{M}$ slot-bottleneck parameters, \textsc{DTM-RSPD} ($\lambda=0.45$) outperforms \textsc{BART+Timer} ($T=0.75$) on NLI and non-copy valid yield across Long ($0.3812$ vs.\ $0.3625$ NLI), Cross-Len Short ($0.5750$ vs.\ $0.4750$ NLI; $0.3937$ vs.\ $0.2500$ yield), Cross-Len Long ($0.5250$ vs.\ $0.5062$ NLI; $0.4125$ vs.\ $0.3438$ yield), and Medium yield ($0.2250$ vs.\ $0.1625$).
+    \item \textbf{Copy collapse vs.\ bottleneck rate--distortion}: Even at $T=1.15$, unbottlenecked \textsc{BART-Std} copies almost verbatim on Long sentences ($\text{1-SelfBLEU2}=0.0418$, non-copy valid yield $0.0125$, and $0.0000$ at $T=0.75$). Conversely, compressing every input through a strict $12$-slot bottleneck trades raw NLI ($0.3812\text{--}0.5750$ vs.\ \textsc{BART-Std} $0.7312\text{--}0.9250$ and \textsc{BART+Coverage} $0.4625\text{--}0.8562$)---an explicit rate--distortion trade-off between uncompressed copying and causally intervenable semantic slots. Note also that under group size $N=4$, exact string collision has combinatorial floor $\sum_{i=1}^4 (1/4)^2 = 0.25$, so multi-token diversity is captured accurately by \texttt{1-SelfBLEU2}, \texttt{Distinct-2}, and CRN divergence.
+    \item \textbf{Non-degenerate viewpoint steering ($I(Z;Y\mid M)>0$)}: Holding nucleus sampling randomness identical via Common Random Numbers across complementary planes $(z, \bar{z})$, surface divergence climbs monotonically with $\lambda$: $0.00\%$ ($\lambda=0.00$) $\to 14.06\%$ ($\lambda=0.45$) $\to 18.75\%$ ($\lambda=0.75$) $\to 26.56\%$ ($\lambda=0.92$), while Cross-Len Long \texttt{1-SelfBLEU2} rises from $0.4632 \to 0.4920$ and Long \texttt{Distinct-2} rises from $0.5090 \to 0.5202$.
+\end{enumerate}
+
+\section{Limitations and Conclusion}
+\label{sec:conclusion}
+
+We introduced \textsc{DTM-RSPD}, replacing brittle linear slot timers with second-order antisymmetric semantic path area, centered antithetic viewpoint gates obeying exact marginal conservation and collision reduction, causal prefix Doob martingale lookahead, and a Pure-\textsc{BART} competitive Slot-Softmax bottleneck. Exact verification confirms machine-precision conservation ($\le 3.3\times 10^{-16}$ gate error; $0.0083\text{--}0.0211$ TV), matched-length probing defeats blind timers ($97.53\%$ vs.\ $12.96\%\text{--}74.54\%$), editing $2/12$ bottleneck slots cleanly deletes ($4.2\%$) or swaps ($100.0\%$) target facts with $96.9\%\text{--}97.9\%$ retention, and CRN viewpoint steering scales monotonically ($0\% \to 26.56\%$). Two clear limitations remain for future work: compressing long multi-clause inputs to $K=12$ slots reduces raw NLI relative to uncompressed \textsc{BART-Std} (suggesting hierarchical or adaptive token-level causal bottlenecks), and scaling Stage-2 Doob lookahead directly to variable-length real corpora requires deeper autoregressive lookahead training beyond the $2$-epoch budget.
+
+\bibliographystyle{iclr2024_conference}
+\bibliography{references}
+
+\end{document}

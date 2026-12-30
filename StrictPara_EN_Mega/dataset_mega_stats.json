@@ -1,0 +1,84 @@
+{
+  "elapsed_sec": 154.9,
+  "nli_auditor": "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli",
+  "pct_exported_rows_nli_and_symbolic_audited": 100.0,
+  "dropped_cross_split_negatives": 22546,
+  "zero_leakage_sentence_overlap": {
+    "train_val": 0,
+    "train_test": 0,
+    "val_test": 0
+  },
+  "total_exported_pairs": 590312,
+  "total_exported_positives": 169820,
+  "total_exported_negatives": 420492,
+  "total_positive_clusters": 77641,
+  "multi_length_clusters": 2257,
+  "splits": {
+    "train": {
+      "total": 463309,
+      "positives": 133894,
+      "positives_gold_085": 129754,
+      "positives_cross_length": 4986,
+      "negatives": 329415
+    },
+    "val": {
+      "total": 54332,
+      "positives": 9393,
+      "positives_gold_085": 9031,
+      "positives_cross_length": 380,
+      "negatives": 44939
+    },
+    "test": {
+      "total": 72671,
+      "positives": 26533,
+      "positives_gold_085": 25564,
+      "positives_cross_length": 1352,
+      "negatives": 46138
+    }
+  },
+  "positive_sources": {
+    "tapaco_en": 72554,
+    "qqp_train": 29684,
+    "verified_closure_2hop": 21188,
+    "paws_wiki_train": 10712,
+    "asset_validation_ref": 10393,
+    "asset_validation_orig": 10298,
+    "qqp_transitive": 3354,
+    "qqp_validation": 3294,
+    "paws_wiki_validation": 1766,
+    "paws_wiki_test": 1723,
+    "asset_test_orig": 1571,
+    "paws_qqp_swap": 1533,
+    "asset_test_ref": 1423,
+    "mrpc_train": 209,
+    "mrpc_test": 91,
+    "mrpc_validation": 27
+  },
+  "negative_sources": {
+    "qqp_train": 210832,
+    "qqp_train_fp": 65340,
+    "tapaco_en_fp": 29798,
+    "qqp_transitive_fp": 24074,
+    "qqp_validation": 23244,
+    "paws_wiki_train": 14530,
+    "paws_qqp_swap": 13944,
+    "asset_validation_ref_fp": 8980,
+    "qqp_validation_fp": 6865,
+    "asset_validation_orig_fp": 5312,
+    "asset_test_ref_fp": 3165,
+    "paws_wiki_test": 2888,
+    "paws_wiki_validation": 2391,
+    "mrpc_train_fp": 1895,
+    "paws_wiki_train_fp": 1650,
+    "asset_test_orig_fp": 1351,
+    "mrpc_train": 1173,
+    "mrpc_test_fp": 885,
+    "verified_closure_2hop_fp": 697,
+    "mrpc_test": 565,
+    "paws_wiki_test_fp": 271,
+    "paws_wiki_validation_fp": 255,
+    "mrpc_validation_fp": 207,
+    "mrpc_validation": 128,
+    "paws_qqp_swap_fp": 52
+  }
+}

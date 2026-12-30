@@ -1,0 +1,19 @@
+{
+  "target": "train.jsonl",
+  "original_bytes": 295148070,
+  "original_lines": 463309,
+  "original_sha256": "7289beca9132b441a019ed3388b43669b4dc53118e929307f26e639df71a1940",
+  "gzip_bytes": 42889058,
+  "parts": [
+    {
+      "name": "train.jsonl.gz.part00",
+      "bytes": 41943040,
+      "sha256": "7371e25c1d52a275077efe6e46d09a87ff9e0c5f53418c832c9452633da52130"
+    },
+    {
+      "name": "train.jsonl.gz.part01",
+      "bytes": 946018,
+      "sha256": "45631fc5b559954ac6f39c0377ec7386efaceafa336ad672522512e84dfb9c57"
+    }
+  ]
+}
